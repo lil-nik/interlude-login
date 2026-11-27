@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>L2 Interlude: enter the game</title>
+<!--
+  #7205: the page behind the «Enter the game» button of the Telegram bot. Telegram allows only http(s) and tg:// in url buttons, so the button opens this
+  static page and the page sends the browser on to the game: interlude://login?login=<login>&code=<6 digits> (LoginDeepLink in the client).
+  The login and the code are in the fragment (#login=..&code=..): a browser does not send the fragment to the server of the page. The page loads nothing,
+  sends nothing (CSP default-src 'none'), has no counters. Host it as plain static files (GitHub Pages of a public repository, any static host).
+-->
+<style>
+  html, body { margin: 0; height: 100%; background: #14110d; color: #e8dcb8; font: 16px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  body { display: flex; align-items: center; justify-content: center; }
+  main { width: min(92vw, 360px); text-align: center; }
+  h1 { font-size: 20px; font-weight: 600; margin: 0 0 6px; color: #f2c94c; }
+  p { margin: 8px 0; color: #b9ae92; }
+  .pair { margin: 18px 0; padding: 12px; border: 1px solid #5a4b2c; background: #1d1810; }
+  .pair b { display: block; font-size: 28px; letter-spacing: 3px; color: #e8dcb8; font-weight: 600; }
+  a.go { display: block; margin: 18px 0 8px; padding: 14px 0; background: #8a6d28; color: #fff; text-decoration: none; font-weight: 600; border-radius: 4px; }
+  .bad { color: #ff9966; }
+  [hidden] { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>L2 Interlude</h1>
+  <div id="ok" hidden>
+    <p>Opening the game…</p>
+    <div class="pair"><span id="login"></span><b id="code"></b></div>
+    <a class="go" id="go" href="#">Enter the game</a>
+    <p>The game did not open? Install it first, then tap the button again, or type the login and the code on the login screen.</p>
+  </div>
+  <div id="bad" class="bad" hidden>
+    <p>This link is not valid. Open the bot and tap «Get login code» again.</p>
+  </div>
+  <noscript><p class="bad">Turn JavaScript on to open the game from this page.</p></noscript>
+</main>
+<script>
+(function () {
+  var params = new URLSearchParams(location.hash.replace(/^#/, ''));
+  var login = params.get('login') || '';
+  var code = params.get('code') || '';
+  // the same rules as the bot and the client: login = Latin letters and digits, 1-14; code = exactly 6 digits
+  if (!/^[A-Za-z0-9]{1,14}$/.test(login) || !/^[0-9]{6}$/.test(code)) {
+    document.getElementById('bad').hidden = false;
+    return;
+  }
+  var url = 'interlude://login?login=' + login + '&code=' + code;
+  document.getElementById('login').textContent = login;
+  document.getElementById('code').textContent = code;
+  document.getElementById('go').href = url;
+  document.getElementById('ok').hidden = false;
+  // a browser may refuse a jump without a tap (the in-app browser of Telegram): the button above is the sure way
+  setTimeout(function () { location.href = url; }, 150);
+})();
+</script>
+</body>
+</html>
